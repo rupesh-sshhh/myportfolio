@@ -1,0 +1,31 @@
+---
+type Props = {
+  title: string;
+  description: string;
+  date: Date;
+  href: string;
+};
+
+const { title, description, date, href } = Astro.props;
+const formatted = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: '2-digit' }).format(date);
+---
+
+<article class="rounded-2xl border border-zinc-200 bg-white/70 p-5 shadow-sm backdrop-blur transition hover:shadow-md">
+  <div class="flex items-baseline justify-between gap-4">
+    <h3 class="text-base font-semibold tracking-tight">
+      <a href={href} class="text-zinc-900 hover:underline">{title}</a>
+    </h3>
+    <time datetime={date.toISOString()} class="shrink-0 text-xs text-zinc-500">{formatted}</time>
+  </div>
+
+  <p class="mt-2 text-sm leading-relaxed text-zinc-600">{description}</p>
+
+  <div class="mt-4">
+    <a
+      href={href}
+      class="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-zinc-800"
+    >
+      Read
+    </a>
+  </div>
+</article>

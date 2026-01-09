@@ -1,16 +1,251 @@
 ---
+import MainLayout from '../layouts/MainLayout.astro';
+import { getCollection } from 'astro:content';
 
+const estimateReadingTimeMinutes = (text: string) => {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+};
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 7)
+  .map((p) => ({
+    ...p,
+    readingTimeMinutes: estimateReadingTimeMinutes(p.body)
+  }));
+
+const techStack = [
+  { name: 'Linux', icon: 'terminal' },
+  { name: 'Git', icon: 'git' },
+  { name: 'Tailwind', icon: 'wind' },
+  { name: 'Astro', icon: 'star' },
+  { name: 'Rust', icon: 'bolt' },
+  { name: 'TypeScript', icon: 'code' }
+] as const;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<MainLayout title="Home" description="Personal site and blog">
+  <section class="py-10">
+    <div class="text-center">
+      <p class="text-xs font-medium tracking-wide text-[#c7d2e4]">rupesh-sshhhSEC</p>
+      <h1 class="mt-4 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+        Practical security engineering, documented.
+      </h1>
+      <p class="mt-3 text-sm font-medium text-[#c7d2e4]">Bug bounty hunter • AppSec learner • Building in public.</p>
+      <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#d5dbe5]">
+        I build security-first web applications and document real-world lessons from shipping projects and breaking systems.
+      </p>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href="/blog"
+          class="inline-flex items-center justify-center rounded-2xl bg-[#152744] px-7 py-3 text-sm font-semibold text-white shadow-sm shadow-black/20 transition hover:bg-[#1a2f52]"
+        >
+          Read the Blog
+        </a>
+        <a
+          href="/projects"
+          class="inline-flex items-center justify-center rounded-2xl border border-[#1b2a44] bg-transparent px-7 py-3 text-sm font-semibold text-[#d5dbe5] transition hover:bg-[#0f1b2d]"
+        >
+          View Projects
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12 grid gap-10 md:grid-cols-[2fr_1fr]">
+      <section>
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-sm font-semibold tracking-tight text-white">Latest Blogs</h2>
+          <a href="/blog" class="text-sm text-[#c7d2e4] hover:underline">View all</a>
+        </div>
+
+        {posts.length ? (
+          <ul class="mt-4">
+            {posts.map((post) => {
+              const formatted = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: '2-digit' }).format(
+                post.data.date
+              );
+
+              return (
+                <li class="border-b border-[#1b2a44] py-5">
+                  <a href={`/blog/${post.slug}`} class="block">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="rounded-full border border-[#1b2a44] bg-[#0b1220] px-2.5 py-1 text-[11px] font-medium text-[#c7d2e4]">
+                        [{post.data.category}]
+                      </span>
+                      <h3 class="text-xl font-semibold leading-snug tracking-tight text-white hover:underline">{post.data.title}</h3>
+                    </div>
+                    <p class="mt-2 text-sm text-[#d5dbe5] truncate">{post.data.description}</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#c7d2e4]">
+                      <time datetime={post.data.date.toISOString()}>{formatted}</time>
+                      {post.readingTimeMinutes >= 3 ? (
+                        <>
+                          <span aria-hidden="true">•</span>
+                          <span>{post.readingTimeMinutes} min read</span>
+                        </>
+                      ) : null}
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="mt-4 text-sm text-[#c7d2e4]">Nothing here… yet.</p>
+        )}
+      </section>
+
+      <aside class="space-y-6">
+        <section class="rounded-3xl border border-[#1b2a44] bg-[#0f1b2d]/60 p-6">
+          <h2 class="text-sm font-semibold tracking-tight text-white">About Me</h2>
+          <p class="mt-3 text-sm leading-relaxed text-[#d5dbe5]">
+            I build security-first web applications and document real-world lessons from shipping projects and breaking systems.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a
+              href="/about"
+              class="rounded-full border border-[#1b2a44] bg-[#0b1220] px-3 py-1 text-xs text-[#c7d2e4] hover:bg-[#0f1b2d]"
+            >
+              More
+            </a>
+            <a
+              href="/projects"
+              class="rounded-full border border-[#1b2a44] bg-[#0b1220] px-3 py-1 text-xs text-[#c7d2e4] hover:bg-[#0f1b2d]"
+            >
+              Projects
+            </a>
+          </div>
+        </section>
+
+        <section class="rounded-3xl border border-[#1b2a44] bg-[#0f1b2d]/60 p-6">
+          <h2 class="text-sm font-semibold tracking-tight text-white">Focus Areas</h2>
+          <ul class="mt-4 space-y-3 text-sm text-[#d5dbe5]">
+            <li class="flex items-start gap-3 rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+              <span class="grid size-9 place-items-center rounded-xl border border-[#1b2a44] bg-[#0b1220] text-[#5aa2ff]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l4 8-4 12-4-12z" />
+                  <path d="M4 10h16" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-semibold text-white">Threat Modeling</p>
+                <p class="mt-1 text-xs text-[#c7d2e4]">Turning requirements into attack paths and mitigations.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+              <span class="grid size-9 place-items-center rounded-xl border border-[#1b2a44] bg-[#0b1220] text-[#34d399]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-semibold text-white">Web App Security Testing</p>
+                <p class="mt-1 text-xs text-[#c7d2e4]">Manual testing, auth flows, and practical exploitation.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+              <span class="grid size-9 place-items-center rounded-xl border border-[#1b2a44] bg-[#0b1220] text-[#a78bfa]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 6h16" />
+                  <path d="M7 6v14" />
+                  <path d="M17 6v14" />
+                  <path d="M4 18h16" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-semibold text-white">Secure-by-default Architectures</p>
+                <p class="mt-1 text-xs text-[#c7d2e4]">Patterns that prevent classes of bugs by design.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section class="mt-10 rounded-3xl border border-[#1b2a44] bg-[#0f1b2d]/40 p-6">
+    <h2 class="text-sm font-semibold tracking-tight text-white">What I write about</h2>
+    <p class="mt-2 text-sm leading-relaxed text-[#d5dbe5]">
+      Short, practical notes you can reuse: security notes, vulnerabilities I studied, threat models I built, and lessons from breaking my own app.
+    </p>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+        <p class="text-sm font-semibold text-white">Security Notes</p>
+        <p class="mt-1 text-xs text-[#c7d2e4]">Checklists, gotchas, and patterns.</p>
+      </div>
+      <div class="rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+        <p class="text-sm font-semibold text-white">Vulnerabilities I Studied</p>
+        <p class="mt-1 text-xs text-[#c7d2e4]">Auth, sessions, logic flaws.</p>
+      </div>
+      <div class="rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+        <p class="text-sm font-semibold text-white">Threat Models I Built</p>
+        <p class="mt-1 text-xs text-[#c7d2e4]">Assets, trust boundaries, abuse cases.</p>
+      </div>
+      <div class="rounded-2xl border border-[#1b2a44] bg-[#0b1220]/40 p-4">
+        <p class="text-sm font-semibold text-white">Lessons from Shipping</p>
+        <p class="mt-1 text-xs text-[#c7d2e4]">Real tradeoffs, real constraints.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-6">
+    <h2 class="text-sm font-semibold tracking-tight text-white">Digital Garden / Tech Stack</h2>
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {techStack.map((t) => (
+        <div class="rounded-2xl border border-[#1b2a44] bg-[#0f1b2d]/40 p-4">
+          <div class="flex items-center gap-3">
+            <span class="grid size-8 place-items-center rounded-xl border border-[#1b2a44] bg-[#0b1220] text-[#c7d2e4]" aria-hidden="true">
+              {t.icon === 'terminal' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 17V7" />
+                  <path d="M8 9l3 3-3 3" />
+                  <path d="M12 17h8" />
+                </svg>
+              ) : null}
+              {t.icon === 'git' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 3 8 11" />
+                  <path d="M8 11l3 3" />
+                  <path d="M13 14l-3-3" />
+                  <path d="M16 3l5 5-8 8-5-5z" />
+                </svg>
+              ) : null}
+              {t.icon === 'wind' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 8h10" />
+                  <path d="M3 12h14" />
+                  <path d="M3 16h8" />
+                  <path d="M17 8a2 2 0 1 1 0 4" />
+                  <path d="M19 12a2 2 0 1 1 0 4" />
+                </svg>
+              ) : null}
+              {t.icon === 'star' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+                </svg>
+              ) : null}
+              {t.icon === 'bolt' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2 3 14h7l-1 8 10-12h-7z" />
+                </svg>
+              ) : null}
+              {t.icon === 'code' ? (
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 9 5 12l3 3" />
+                  <path d="M16 9l3 3-3 3" />
+                  <path d="m14 7-4 10" />
+                </svg>
+              ) : null}
+            </span>
+            <div>
+              <p class="text-sm font-semibold tracking-tight text-white">{t.name}</p>
+              <p class="mt-1 text-xs text-[#c7d2e4]">Tooling</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</MainLayout>

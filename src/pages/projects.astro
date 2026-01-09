@@ -1,0 +1,29 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout title="Projects" description="Embedded project view">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Projects</h1>
+    <a
+      href="https://daysixtyseven.com"
+      target="_blank"
+      rel="noreferrer"
+      class="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-100 transition hover:bg-zinc-700"
+    >
+      Open
+    </a>
+  </div>
+
+  <section class="mt-6">
+    <div class="h-[calc(100dvh-10.5rem)] overflow-hidden rounded-2xl border border-[#1b2a44] bg-[#0f1b2d] shadow-sm">
+      <iframe
+        title="daysixtyseven.com"
+        src="https://daysixtyseven.com"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        class="h-full w-full"
+      />
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,25 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout title="404" description="Not found">
+  <section class="mx-auto max-w-2xl rounded-3xl border border-[#1b2a44] bg-[#0f1b2d]/60 p-8 text-center">
+    <p class="text-xs font-semibold tracking-wide text-[#c7d2e4]">Access Denied</p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-tight text-white">Resource Not Found</h1>
+    <p class="mt-3 text-sm leading-relaxed text-[#d5dbe5]">
+      The page you requested doesn’t exist. If you expected to see something here, it may have been moved.
+    </p>
+
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+      <a href="/" class="rounded-2xl bg-[#152744] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1a2f52]">
+        Go Home
+      </a>
+      <a
+        href="/blog"
+        class="rounded-2xl border border-[#1b2a44] bg-[#0b1220] px-5 py-3 text-sm font-semibold text-[#d5dbe5] transition hover:bg-[#0f1b2d]"
+      >
+        Read Blogs
+      </a>
+    </div>
+  </section>
+</MainLayout>
