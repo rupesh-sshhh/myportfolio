@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
-import Footer from '../components/Footer.astro';
 
 type Props = {
   title: string;
@@ -31,16 +30,12 @@ const { title, description } = Astro.props;
       Skip to content
     </a>
 
-    <div class="flex min-h-dvh flex-col">
-      <main id="main" class="flex-1">
-        <div class="mx-auto w-full max-w-7xl px-4 py-8 pb-28 sm:px-6 lg:px-8">
+    <div class="min-h-dvh">
+      <main id="main" class="min-h-dvh">
+        <div class="mx-auto w-full max-w-4xl px-5 py-8 pb-28 lg:px-10">
           <slot />
         </div>
       </main>
-
-      <div class="mx-auto w-full max-w-7xl px-4 pb-28 sm:px-6 lg:px-8">
-        <Footer />
-      </div>
 
       <Sidebar />
     </div>

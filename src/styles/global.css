@@ -10,7 +10,7 @@ html {
 }
 
 .prose {
-  max-width: none;
+  max-width: 65ch;
 }
 
 .prose :where(h2, h3) {
@@ -36,13 +36,7 @@ html {
 
 .prose :where(p, ul, ol) {
   color: rgb(209 213 219);
-  line-height: 1.7;
-}
-
-.prose :where(p) {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
+  line-height: 1.75;
 }
 
 .prose :where(a) {
@@ -66,91 +60,6 @@ html {
   padding: 1rem;
   border-radius: 1rem;
   overflow-x: auto;
-}
-
-.prose :where(blockquote) {
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-  border-left: 4px solid rgba(90, 162, 255, 0.55);
-  background: rgba(15, 27, 45, 0.6);
-  padding: 0.85rem 1rem;
-  border-radius: 1rem;
-  color: rgb(213 219 229);
-}
-
-.prose :where(blockquote) :where(p) {
-  margin: 0;
-  text-align: left;
-}
-
-.prose :where(blockquote.callout-tip) {
-  border-left-color: rgba(52, 211, 153, 0.7);
-}
-
-.prose :where(blockquote.callout-warning) {
-  border-left-color: rgba(251, 191, 36, 0.75);
-}
-
-.prose :where(blockquote.callout-note) {
-  border-left-color: rgba(90, 162, 255, 0.7);
-}
-
-.code-block {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  border-radius: 1rem;
-  overflow: hidden;
-  border: 1px solid rgba(27, 42, 68, 1);
-  background: rgba(15, 27, 45, 1);
-}
-
-.code-block > pre {
-  margin: 0;
-  border-radius: 0;
-  border: 0;
-}
-
-.code-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid rgba(27, 42, 68, 1);
-  background: rgba(11, 18, 32, 1);
-  color: rgba(199, 210, 228, 1);
-  font-size: 12px;
-}
-
-.code-header .code-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.code-header .code-lang {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.code-header .code-file {
-  color: rgba(127, 143, 168, 1);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.code-header .code-copy {
-  border: 1px solid rgba(27, 42, 68, 1);
-  background: rgba(11, 18, 32, 1);
-  color: rgba(199, 210, 228, 1);
-  border-radius: 0.75rem;
-  padding: 0.25rem 0.6rem;
-}
-
-.code-header .code-copy:hover {
-  background: rgba(15, 27, 45, 1);
 }
 
 .prose :where(img) {

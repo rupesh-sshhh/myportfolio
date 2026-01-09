@@ -15,7 +15,6 @@ const posts = (await getCollection('blog'))
     slug: p.slug,
     title: p.data.title,
     description: p.data.description,
-    category: p.data.category,
     tags: p.data.tags ?? [],
     dateISO: p.data.date.toISOString(),
     dateLabel: new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: '2-digit' }).format(p.data.date),
@@ -52,28 +51,19 @@ const tags = Object.entries(tagCounts)
                   data-post
                   data-tags={post.tags.join(',')}
                 >
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-full border border-[#1b2a44] bg-[#0b1220] px-2.5 py-1 text-[11px] font-medium text-[#c7d2e4]">
-                      [{post.category}]
-                    </span>
-                    <h2 class="text-2xl font-semibold leading-snug tracking-tight text-zinc-50">
-                      <a href={`/blog/${post.slug}`} class="hover:underline" data-title>
-                        {post.title}
-                      </a>
-                    </h2>
-                  </div>
+                  <h2 class="text-2xl font-semibold tracking-tight text-zinc-50">
+                    <a href={`/blog/${post.slug}`} class="hover:underline" data-title>
+                      {post.title}
+                    </a>
+                  </h2>
 
                   <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#c7d2e4]">
                     <time datetime={post.dateISO}>{post.dateLabel}</time>
-                    {post.readingTimeMinutes >= 3 ? (
-                      <>
-                        <span aria-hidden="true">•</span>
-                        <span>{post.readingTimeMinutes} min read</span>
-                      </>
-                    ) : null}
+                    <span aria-hidden="true">•</span>
+                    <span>{post.readingTimeMinutes} min read</span>
                   </div>
 
-                  <p class="mt-3 text-sm text-[#d5dbe5] truncate" data-description>{post.description}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-[#d5dbe5]" data-description>{post.description}…</p>
 
                   {post.tags.length ? (
                     <div class="mt-4 flex flex-wrap gap-2" aria-label="Post tags">
@@ -91,63 +81,53 @@ const tags = Object.entries(tagCounts)
             <p id="empty" class="mt-8 hidden text-sm text-[#c7d2e4]">Nothing here… yet.</p>
 
             <script define:vars={{ posts }}>
+              const input = document.getElementById('search');
+              const empty = document.getElementById('empty');
+              const list = document.getElementById('results');
+              const items = Array.from(list.querySelectorAll('[data-post]'));
+              const tagButtons = Array.from(document.querySelectorAll('[data-filter-tag]'));
+
               const normalize = (s) => (s || '').toString().toLowerCase();
               const data = posts;
+              const selected = new Set();
 
-              function init() {
-                const input = document.getElementById('search');
-                const empty = document.getElementById('empty');
-                const list = document.getElementById('results');
-                if (!list || !empty) return;
+              function apply() {
+                const q = normalize(input?.value).trim();
+                const selectedTags = Array.from(selected);
 
-                const items = Array.from(list.querySelectorAll('[data-post]'));
-                const tagButtons = Array.from(document.querySelectorAll('[data-filter-tag]'));
-                const selected = new Set();
+                let shown = 0;
+                items.forEach((el, idx) => {
+                  const p = data[idx];
+                  const hay = normalize(`${p.title} ${p.description} ${(p.tags || []).join(' ')}`);
+                  const matchQuery = !q || hay.includes(q);
+                  const matchTags = selectedTags.length === 0 || selectedTags.every((t) => (p.tags || []).includes(t));
+                  const match = matchQuery && matchTags;
 
-                function apply() {
-                  const q = normalize(input?.value).trim();
-                  const selectedTags = Array.from(selected);
-
-                  let shown = 0;
-                  items.forEach((el, idx) => {
-                    const p = data[idx];
-                    const hay = normalize(`${p.title} ${p.description} ${(p.tags || []).join(' ')}`);
-                    const matchQuery = !q || hay.includes(q);
-                    const matchTags = selectedTags.length === 0 || selectedTags.every((t) => (p.tags || []).includes(t));
-                    const match = matchQuery && matchTags;
-
-                    el.style.display = match ? '' : 'none';
-                    if (match) shown += 1;
-                  });
-
-                  empty.classList.toggle('hidden', shown !== 0);
-                }
-
-                input?.addEventListener('input', apply);
-                tagButtons.forEach((btn) => {
-                  btn.addEventListener('click', () => {
-                    const t = btn.getAttribute('data-filter-tag');
-                    if (!t) return;
-                    if (selected.has(t)) selected.delete(t);
-                    else selected.add(t);
-
-                    btn.classList.toggle('bg-[#152744]', selected.has(t));
-                    btn.classList.toggle('text-white', selected.has(t));
-                    btn.classList.toggle('bg-[#0b1220]', !selected.has(t));
-                    btn.classList.toggle('text-[#c7d2e4]', !selected.has(t));
-
-                    apply();
-                  });
+                  el.style.display = match ? '' : 'none';
+                  if (match) shown += 1;
                 });
 
-                apply();
+                empty.classList.toggle('hidden', shown !== 0);
               }
 
-              if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', init);
-              } else {
-                init();
-              }
+              input?.addEventListener('input', apply);
+              tagButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                  const t = btn.getAttribute('data-filter-tag');
+                  if (!t) return;
+                  if (selected.has(t)) selected.delete(t);
+                  else selected.add(t);
+
+                  btn.classList.toggle('bg-[#152744]', selected.has(t));
+                  btn.classList.toggle('text-white', selected.has(t));
+                  btn.classList.toggle('bg-[#0b1220]', !selected.has(t));
+                  btn.classList.toggle('text-[#c7d2e4]', !selected.has(t));
+
+                  apply();
+                });
+              });
+
+              apply();
             </script>
           </>
         ) : (
@@ -155,8 +135,8 @@ const tags = Object.entries(tagCounts)
         )}
       </div>
 
-      <aside class="lg:block">
-        <div class="space-y-6 lg:sticky lg:top-8">
+      <aside class="hidden lg:block">
+        <div class="sticky top-8 space-y-6">
           <section class="rounded-2xl border border-[#1b2a44] bg-[#0f1b2d]/60 p-5">
             <h2 class="text-sm font-semibold tracking-tight text-zinc-100">Search</h2>
             <div class="mt-3">
